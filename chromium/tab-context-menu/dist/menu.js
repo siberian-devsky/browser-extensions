@@ -1,0 +1,63 @@
+// The menu window. Opened by background.ts with ?tabId=…&windowId=… pointing
+// at the tab the hotkey was pressed on (this window is NOT that tab's window).
+const ACTIONS = ["close-right", "close-others"];
+function isAction(value) {
+    return ACTIONS.includes(value);
+}
+const params = new URLSearchParams(location.search);
+const tabId = Number(params.get("tabId"));
+const windowId = Number(params.get("windowId"));
+const items = Array.from(document.querySelectorAll("#menu [data-action]"));
+let selected = 0;
+function render() {
+    items.forEach((el, i) => el.setAttribute("aria-selected", String(i === selected)));
+}
+// TODO(Jeff): return the index to select after a key press.
+//   delta is -1 for ArrowUp, +1 for ArrowDown; count is how many items there are.
+//   It should wrap: Down on the last item goes to the first, Up on the first goes to the last.
+//   One line does it. Careful: in JS, -1 % 3 is -1, not 2.
+function nextIndex(current, delta, count) {
+    return current;
+}
+async function run(action) {
+    // Checkpoint 3 replaces this with the real tab-closing logic.
+    console.log(`would run ${action} for tab ${tabId} in window ${windowId}`);
+    window.close();
+}
+function choose(index) {
+    const action = items[index]?.dataset["action"];
+    if (isAction(action))
+        void run(action);
+}
+document.addEventListener("keydown", (e) => {
+    switch (e.key) {
+        case "ArrowDown":
+            selected = nextIndex(selected, +1, items.length);
+            break;
+        case "ArrowUp":
+            selected = nextIndex(selected, -1, items.length);
+            break;
+        case "Enter":
+            choose(selected);
+            break;
+        case "Escape":
+            window.close();
+            break;
+        default:
+            return; // let every other key behave normally
+    }
+    e.preventDefault();
+    render();
+});
+items.forEach((el, i) => {
+    el.addEventListener("mouseenter", () => {
+        selected = i;
+        render();
+    });
+    el.addEventListener("click", () => choose(i));
+});
+// Click anywhere outside the menu window and it goes away, like a real context menu.
+window.addEventListener("blur", () => window.close());
+render();
+export {};
+//# sourceMappingURL=menu.js.map
