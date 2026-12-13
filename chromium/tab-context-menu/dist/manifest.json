@@ -1,0 +1,22 @@
+{
+    "name": "Tab Context Menu",
+    "description": "Invokes an tab's tools menu",
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "commands": {
+        "open-tab-ctx": {
+            "description": "Open the active tab context menu",
+            "suggested_key": {
+                "mac": "Command+MacCtrl+T",
+                "windows": "Ctrl+Shift+Y",
+                "chromeos": "Ctrl+Shift+U",
+                "linux": "Ctrl+Shift+J"
+            }
+        }
+    },
+    "icons": {},
+    "manifest_version": 3,
+    "permissions": ["tabs"],
+    "version": "1.0"
+}

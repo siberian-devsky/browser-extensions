@@ -1,0 +1,18 @@
+body {
+    margin: 0;
+    padding: 8px;
+}
+#duplicate {
+    display: block;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 999px;
+    background-color: greenyellow;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#duplicate:hover {
+    filter: brightness(0.92);
+}
