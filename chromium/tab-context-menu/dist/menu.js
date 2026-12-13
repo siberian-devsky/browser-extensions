@@ -1,5 +1,7 @@
-// The menu window. Opened by background.ts with ?tabId=…&windowId=… pointing
-// at the tab the hotkey was pressed on (this window is NOT that tab's window).
+// The menu page. background.ts opens it in a brand-new browser window of type
+// "popup" (a real window, like ⌘N, just without tabs or a toolbar). That new
+// window has its own id, so ?tabId=…&windowId=… carry the ids of the tab and
+// window where the hotkey was pressed: the ones the actions should act on.
 const ACTIONS = ["close-right", "close-others"];
 function isAction(value) {
     return ACTIONS.includes(value);
