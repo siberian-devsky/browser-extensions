@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build:tab-ctx": "tsc -p chromium/tab-context-menu && cp chromium/tab-context-menu/public/* chromium/tab-context-menu/dist/"
+    "build:tab-ctx": "tsc --watch -p chromium/tab-context-menu && cp chromium/tab-context-menu/public/* chromium/tab-context-menu/dist/"
   },
   "keywords": [],
   "author": "",
@@ -22,5 +22,8 @@
   "devDependencies": {
     "@types/chrome": "^0.3.10",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

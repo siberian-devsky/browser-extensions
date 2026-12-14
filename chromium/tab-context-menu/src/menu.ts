@@ -3,6 +3,16 @@
 // window has its own id, so ?tabId=…&windowId=… carry the ids of the tab and
 // window where the hotkey was pressed: the ones the actions should act on.
 
+interface Nav {
+    up: number;
+    down: number; 
+}
+
+const nav: Nav = {
+    up: -1,
+    down: 1
+}
+
 const ACTIONS = ["close-right", "close-others"] as const;
 type Action = (typeof ACTIONS)[number];
 
@@ -18,6 +28,7 @@ const items = Array.from(document.querySelectorAll<HTMLLIElement>("#menu [data-a
 let selected = 0;
 
 function render(): void {
+    console.log(`Selected: ${selected}`)
     items.forEach((el, i) => el.setAttribute("aria-selected", String(i === selected)));
 }
 
@@ -25,8 +36,20 @@ function render(): void {
 //   delta is -1 for ArrowUp, +1 for ArrowDown; count is how many items there are.
 //   It should wrap: Down on the last item goes to the first, Up on the first goes to the last.
 //   One line does it. Careful: in JS, -1 % 3 is -1, not 2.
-function nextIndex(current: number, delta: number, count: number): number {
-    return current;
+
+/**
+ * 
+ * @param current 
+ * @param navDir nav up = -1; nav down = +1
+ * @param end end index of the menu items array
+ * @returns number
+ */
+function nextIndex(current: number, navDir: number, end: number): number {
+    if (navDir === nav.up && current === 0) {
+        return end
+    } else if (navDir === nav.down && current === end) {
+        return 0
+    } else return current + navDir
 }
 
 async function run(action: Action): Promise<void> {
@@ -36,17 +59,20 @@ async function run(action: Action): Promise<void> {
 }
 
 function choose(index: number): void {
+    console.log("choose() --> run()")
     const action = items[index]?.dataset["action"];
     if (isAction(action)) void run(action);
 }
 
+const lastMenuIndex = items.length - 1
+
 document.addEventListener("keydown", (e) => {
     switch (e.key) {
         case "ArrowDown":
-            selected = nextIndex(selected, +1, items.length);
+            selected = nextIndex(selected, +1, lastMenuIndex);
             break;
         case "ArrowUp":
-            selected = nextIndex(selected, -1, items.length);
+            selected = nextIndex(selected, -1, lastMenuIndex);
             break;
         case "Enter":
             choose(selected);

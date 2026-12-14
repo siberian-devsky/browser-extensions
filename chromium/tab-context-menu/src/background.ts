@@ -1,16 +1,31 @@
-const MENU_WIDTH = 300;
-const MENU_HEIGHT = 160;
+import type { Menu } from "./schema";
+import { windowHasTabs } from "./utils.js";
 
-chrome.commands.onCommand.addListener(async (command, tab) => {
+const menu: Menu = {
+    width: 160,
+    height: 300,
+    hostTabId: 0,
+    hostWinId: 0,
+};
+
+browser.commands.onCommand.addListener(async (command, tab) => {
     if (command !== "open-tab-ctx") return;
     if (!tab || tab.id === undefined) return;
 
-    const win = await chrome.windows.get(tab.windowId);
+    // punch out windows that have no tabs
+    if (!await windowHasTabs()) {
+        console.log("The Tab Context Menu extension requires active tabs.")
+        return;
+    }
+
+    // fetch the window that called the extension
+    const win = await browser.windows.get(tab.windowId);
+
     const left = Math.round(
-        (win.left ?? 0) + ((win.width ?? MENU_WIDTH) - MENU_WIDTH) / 2,
+        (win.left ?? 0) + ((win.width ?? menu.width) - menu.width) / 2,
     );
     const top = Math.round(
-        (win.top ?? 0) + ((win.height ?? MENU_HEIGHT) - MENU_HEIGHT) / 2,
+        (win.top ?? 0) + ((win.height ?? menu.height) - menu.height) / 2,
     );
 
     const params = new URLSearchParams({
@@ -18,11 +33,14 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
         windowId: String(tab.windowId),
     });
 
-    await chrome.windows.create({
-        url: chrome.runtime.getURL(`menu.html?${params}`),
+    menu.hostTabId = tab.id;
+    menu.hostWinId = tab.windowId;
+
+    await browser.windows.create({
+        url: browser.runtime.getURL(`menu.html?${params}`),
         type: "popup",
-        width: MENU_WIDTH,
-        height: MENU_HEIGHT,
+        width: menu.width,
+        height: menu.height,
         left,
         top,
         focused: true,
