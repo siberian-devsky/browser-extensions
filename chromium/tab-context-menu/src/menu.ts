@@ -3,24 +3,12 @@
 // window has its own id, so ?tabId=…&windowId=… carry the ids of the tab and
 // window where the hotkey was pressed: the ones the actions should act on.
 
+import { isAction, runAction, type Action } from "./actions.js";
 import type { Nav } from "./types";
 
 const nav: Nav = {
     up: -1,
     down: 1
-}
-
-const ACTIONS = [
-    "close-right",
-    "close-left",
-    "close-others",
-    "duplicate"
-] as const;
-
-type Action = (typeof ACTIONS)[number];
-
-function isAction(value: string | undefined): value is Action {
-    return ACTIONS.includes(value as Action);
 }
 
 const params = new URLSearchParams(location.search);
@@ -60,9 +48,14 @@ function nextIndex(current: number, navDir: number, end: number): number {
  * @param action tab action associated with the selecteed item
  */
 async function run(action: Action): Promise<void> {
-    // Checkpoint 3 replaces this with the real tab-closing logic.
-    console.log(`would run ${action} for tab ${tabId} in window ${windowId}`);
-    window.close();
+    try {
+        await runAction(action, tabId);
+    } catch (err) {
+        // e.g. the source tab was closed while the menu was open
+        console.error(`${action} failed for tab ${tabId}:`, err);
+    } finally {
+        window.close();
+    }
 }
 
 /**
