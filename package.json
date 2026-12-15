@@ -15,7 +15,13 @@
       "name": "pnpm",
       "version": "12.29.0",
       "onFail": "download"
-    }
+    },
+    "os": [
+      {"name": "darwin"},
+      {"name": "linux"},
+      {"name": "win32"},
+      {"name": "win64"}
+    ]
   },
   "packageManager": "pnpm@12.29.0",
   "type": "module",
