@@ -19,8 +19,7 @@
     "os": [
       {"name": "darwin"},
       {"name": "linux"},
-      {"name": "win32"},
-      {"name": "win64"}
+      {"name": "win32"}
     ]
   },
   "packageManager": "pnpm@12.29.0",

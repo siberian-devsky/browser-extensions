@@ -23,7 +23,7 @@ export class TabActionHandler {
 
     private async duplicate() {
         const result = await chrome.tabs.duplicate(this.tabId);
-        const message = result ? `Tab closed: ${result.title}` : 'Error'
+        const message = result ? `Tab duplicated: ${result.title}` : 'Error'
         return { result: result, message: message }
     }
 }
