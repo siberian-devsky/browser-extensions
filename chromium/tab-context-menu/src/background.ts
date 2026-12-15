@@ -2,8 +2,8 @@ import { isTablessWindow } from "./utils.js";
 import type { Menu } from "./types.js";
 
 const menu: Menu = {
-    width: 300,
-    height: 160,
+    width: 400,
+    height: 260,
 };
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
