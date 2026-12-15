@@ -1,10 +1,10 @@
 {
     "name": "Tab Context Menu",
     "description": "Invokes a tab's tools menu",
-    "background": { "service_worker": "background.js", "type": "module" },
+    "background": { "service_worker": "service-worker.js", "type": "module" },
     "commands": {
         "open-tab-ctx": {
-            "description": "Open the active tab context menu",
+            "description": "Open a modal that emulates (parts of) the active tab context menu",
             "suggested_key": {
                 "mac": "Command+MacCtrl+T"
             }
