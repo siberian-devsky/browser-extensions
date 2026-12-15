@@ -3,17 +3,20 @@
 // window has its own id, so ?tabId=…&windowId=… carry the ids of the tab and
 // window where the hotkey was pressed: the ones the actions should act on.
 
-interface Nav {
-    up: number;
-    down: number; 
-}
+import type { Nav } from "./types";
 
 const nav: Nav = {
     up: -1,
     down: 1
 }
 
-const ACTIONS = ["close-right", "close-others"] as const;
+const ACTIONS = [
+    "close-right",
+    "close-left",
+    "close-others",
+    "duplicate"
+] as const;
+
 type Action = (typeof ACTIONS)[number];
 
 function isAction(value: string | undefined): value is Action {
@@ -27,19 +30,18 @@ const windowId = Number(params.get("windowId"));
 const items = Array.from(document.querySelectorAll<HTMLLIElement>("#menu [data-action]"));
 let selected = 0;
 
+/**
+ * Apply selected attr so css can highlight the selected item
+ */
 function render(): void {
     console.log(`Selected: ${selected}`)
     items.forEach((el, i) => el.setAttribute("aria-selected", String(i === selected)));
 }
 
-// TODO(Jeff): return the index to select after a key press.
-//   delta is -1 for ArrowUp, +1 for ArrowDown; count is how many items there are.
-//   It should wrap: Down on the last item goes to the first, Up on the first goes to the last.
-//   One line does it. Careful: in JS, -1 % 3 is -1, not 2.
-
 /**
+ * Navigation control
  * 
- * @param current 
+ * @param current current selection
  * @param navDir nav up = -1; nav down = +1
  * @param end end index of the menu items array
  * @returns number
@@ -52,20 +54,28 @@ function nextIndex(current: number, navDir: number, end: number): number {
     } else return current + navDir
 }
 
+/**
+ * Run the selected action
+ * 
+ * @param action tab action associated with the selecteed item
+ */
 async function run(action: Action): Promise<void> {
     // Checkpoint 3 replaces this with the real tab-closing logic.
     console.log(`would run ${action} for tab ${tabId} in window ${windowId}`);
     window.close();
 }
 
+/**
+ * Query the selected item for its acton data and sent to run()
+ * 
+ * @param index manu item index
+ */
 function choose(index: number): void {
-    console.log("choose() --> run()")
     const action = items[index]?.dataset["action"];
     if (isAction(action)) void run(action);
 }
 
 const lastMenuIndex = items.length - 1
-
 document.addEventListener("keydown", (e) => {
     switch (e.key) {
         case "ArrowDown":

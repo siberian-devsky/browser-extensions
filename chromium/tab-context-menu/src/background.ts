@@ -1,25 +1,24 @@
-import type { Menu } from "./schema";
-import { windowHasTabs } from "./utils.js";
+import { isTablessWindow } from "./utils.js";
+import type { Menu } from "./types.js";
 
 const menu: Menu = {
-    width: 160,
-    height: 300,
-    hostTabId: 0,
-    hostWinId: 0,
+    width: 300,
+    height: 160,
 };
 
-browser.commands.onCommand.addListener(async (command, tab) => {
+chrome.commands.onCommand.addListener(async (command, tab) => {
     if (command !== "open-tab-ctx") return;
     if (!tab || tab.id === undefined) return;
-
-    // punch out windows that have no tabs
-    if (!await windowHasTabs()) {
-        console.log("The Tab Context Menu extension requires active tabs.")
-        return;
+    
+    // check if we are in a regular, tabbed window
+    // e.g. not a popup or devtools
+    if (await isTablessWindow()) {
+        console.log('The tab context extension expects a window with tabs')
+        return
     }
 
     // fetch the window that called the extension
-    const win = await browser.windows.get(tab.windowId);
+    const win = await chrome.windows.get(tab.windowId);
 
     const left = Math.round(
         (win.left ?? 0) + ((win.width ?? menu.width) - menu.width) / 2,
@@ -33,11 +32,8 @@ browser.commands.onCommand.addListener(async (command, tab) => {
         windowId: String(tab.windowId),
     });
 
-    menu.hostTabId = tab.id;
-    menu.hostWinId = tab.windowId;
-
-    await browser.windows.create({
-        url: browser.runtime.getURL(`menu.html?${params}`),
+    await chrome.windows.create({
+        url: chrome.runtime.getURL(`menu.html?${params}`),
         type: "popup",
         width: menu.width,
         height: menu.height,

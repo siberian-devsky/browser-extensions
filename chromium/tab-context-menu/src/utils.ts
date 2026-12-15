@@ -1,4 +1,7 @@
-export const windowHasTabs = async (): Promise<chrome.tabs.Tab | undefined> => {
-    const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true })
-    return tab
-}
+export async function isTablessWindow(): Promise<boolean> {
+    const [tab] = await chrome.tabs.query({
+        active: true,
+        lastFocusedWindow: true,
+    });
+    return tab === undefined;
+};
