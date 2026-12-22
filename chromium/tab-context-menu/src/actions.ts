@@ -33,29 +33,32 @@ export class TabActionHandler {
         }
     }
 
+    private async closeLeft() {
+        const currentTab = await this.getCurrentTab()
+        const tabId = currentTab.id
+        return { result: tabId, message: "left"} as ResultData
+    }
+
+    private async closeRight() {
+        const currentTab = await this.getCurrentTab()
+        const tabId = currentTab.id
+        return { result: tabId, message: "right"} as ResultData
+    }
+
+    private async closeOthers() {
+        const currentTab = await this.getCurrentTab()
+        const tabId = currentTab.id
+        return { result: tabId, message: "others"} as ResultData
+    }
+
     private async duplicate() {
         const result = await chrome.tabs.duplicate(this.tabId);
         const message = result ? `Tab duplicated: ${result.title}` : 'Error'
         return { result: result, message: message }
     }
 
-    private async closeRight() {
-        const tabId = await this.getCurrentTab()
-        return { result: tabId, message: "right"} as ResultData
-    }
-
-    private async closeLeft() {
-        const tabId = await this.getCurrentTab()
-        return { result: tabId, message: "left"} as ResultData
-    }
-
-    private async closeOthers() {
-        const tabId = await this.getCurrentTab()
-        return { result: tabId, message: "others"} as ResultData
-    }
-
     private async getCurrentTab() {
-        const tab =  await chrome.tabs.get(this.tabId)
-        return tab.id
+        const currentTab = await chrome.tabs.get(this.tabId)
+        return currentTab
     }
 }
