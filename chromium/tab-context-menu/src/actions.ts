@@ -6,6 +6,12 @@ export class TabActionHandler {
     windowId: number;
     action: string;
 
+    /**
+     *
+     * @param tabId the calling tab ID
+     * @param windowId the calling window ID
+     * @param action --> ./menu.ts:ACTIONS
+     */
     constructor(tabId: number, windowId: number, action: string) {
         this.tabId = tabId;
         this.windowId = windowId;
@@ -16,6 +22,12 @@ export class TabActionHandler {
         switch (this.action) {
             case "duplicate":
                 return this.duplicate()
+            case "close-right":
+                return this.closeRight()
+            case "close-left":
+                return this.closeLeft()
+            case "close-others":
+                return this.closeOthers()
             default:
                 return { result: undefined, message: 'foo' } as ResultData
         }
@@ -25,5 +37,25 @@ export class TabActionHandler {
         const result = await chrome.tabs.duplicate(this.tabId);
         const message = result ? `Tab duplicated: ${result.title}` : 'Error'
         return { result: result, message: message }
+    }
+
+    private async closeRight() {
+        const tabId = await this.getCurrentTab()
+        return { result: tabId, message: "right"} as ResultData
+    }
+
+    private async closeLeft() {
+        const tabId = await this.getCurrentTab()
+        return { result: tabId, message: "left"} as ResultData
+    }
+
+    private async closeOthers() {
+        const tabId = await this.getCurrentTab()
+        return { result: tabId, message: "others"} as ResultData
+    }
+
+    private async getCurrentTab() {
+        const tab =  await chrome.tabs.get(this.tabId)
+        return tab.id
     }
 }

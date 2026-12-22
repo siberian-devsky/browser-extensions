@@ -29,7 +29,7 @@ const params = new URLSearchParams(location.search);
 const tabId = Number(params.get("tabId"));
 const windowId = Number(params.get("windowId"));
 
-const tabHandler = new TabActionHandler(tabId, windowId, "")
+const tabHandler = new TabActionHandler(tabId, windowId, "");
 
 const items = Array.from(
     document.querySelectorAll<HTMLLIElement>("#menu [data-action]"),
@@ -37,10 +37,9 @@ const items = Array.from(
 let selected = 0;
 
 /**
- * Apply selected attr so css can highlight the selected item
+ * This drives the UI - I wish Claude would explain this
  */
 function render(): void {
-    console.log(`Selected: ${selected}`);
     items.forEach((el, i) =>
         el.setAttribute("aria-selected", String(i === selected)),
     );
@@ -70,29 +69,29 @@ function nextIndex(current: number, navDir: number, end: number): number {
 async function run(action: Action): Promise<void> {
     // Checkpoint 3 replaces this with the real tab-closing logic.
     // console.log(`would run ${action} for tab ${tabId} in window ${windowId}`);
-    
-    tabHandler.action = action
+
+    tabHandler.action = action;
 
     // returns chrome.tabs.Tab | undefined
-const result: ResultData = await tabHandler.actionRouter()
+    const result: ResultData = await tabHandler.actionRouter();
     if (result) {
-        // TODO: replace all console logs with file logs
-        // debugging these extensions is atrocious
-        console.log(`Action: ${action} | Result: ${result.result} | Message: ${result.message}`)
+        console.log(
+            `Action: ${action} | Result: ${result.result} | Message: ${result.message}`,
+        );
     } else {
-        console.log(`Error`)
+        console.log(`Error`);
     }
 
     if (!config.debug) window.close();
 }
 
 /**
- * Query the selected item for its acton data and sent to run()
+ * Query the selected item for its acton data and send to run()
  *
  * @param index manu item index
  */
 function choose(index: number): void {
-    console.log("selected", index)
+    console.log("selected", index);
     const action = items[index]?.dataset["action"];
     if (isAction(action)) void run(action);
 }
@@ -129,8 +128,8 @@ items.forEach((el, i) => {
 
 // Click anywhere outside the menu window and it goes away, like a real context menu.
 window.addEventListener("blur", () => {
-    if (!config.debug) window.close()
-})
+    if (!config.debug) window.close();
+});
 
 render();
 
