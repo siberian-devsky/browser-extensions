@@ -1,0 +1,12 @@
+#!/bin/sh
+# Block commits that ship the debug flag turned on.
+f=chromium/tab-context-menu/src/config.ts
+
+# Only check when config.ts is part of this commit.
+git diff --cached --name-only | grep -qx "$f" || exit 0
+
+# Check the STAGED version (":path"), not the file on disk.
+if git show ":$f" | grep -Eq 'debug[[:space:]]*:[[:space:]]*true'; then
+    echo "pre-commit: $f has 'debug: true' staged. Set it to false, or bypass with --no-verify." >&2
+    exit 1
+fi

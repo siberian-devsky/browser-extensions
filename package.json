@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build:tab-ctx": "tsc -p chromium/tab-context-menu && cp chromium/tab-context-menu/public/* chromium/tab-context-menu/dist/"
+    "build:tab": "rm -rf chromium/tab-context-menu/dist && tsc -p chromium/tab-context-menu && cp -R chromium/tab-context-menu/public/* chromium/tab-context-menu/dist/"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +15,12 @@
       "name": "pnpm",
       "version": "12.29.0",
       "onFail": "download"
-    }
+    },
+    "os": [
+      {"name": "darwin"},
+      {"name": "linux"},
+      {"name": "win32"}
+    ]
   },
   "packageManager": "pnpm@12.29.0",
   "type": "module",
