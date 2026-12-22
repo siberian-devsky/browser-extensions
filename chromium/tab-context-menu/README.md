@@ -12,7 +12,17 @@ window. Pick an action with the arrow keys and Return, or with the mouse.
 | --- | --- |
 | Hotkey opens a centered menu window | Done (Chrome and Vivaldi) |
 | Keyboard and mouse navigation, Escape and click-away to dismiss | Done |
-| Tab actions (close right, close left, close others, duplicate) | In progress: `run()` in `src/menu.ts` only logs for now |
+| Duplicate tab | Done |
+| Close tabs to the right / left, close other tabs | On hold, see below and [#7](https://github.com/siberian-devsky/browser-extensions/issues/7) |
+
+### Why the close actions are on hold
+
+They must stay inside the current **Vivaldi workspace**, and extensions can't see
+workspaces. Vivaldi keeps every workspace's tabs in one window, and `tab.index`
+counts across all of them, so an index-based "close to the right" would close tabs
+in other workspaces too. The workspace data lives behind Vivaldi's private
+`vivaldi.*` APIs, which only its own UI can call. In Chrome, which has no hidden
+tabs, closing by index within `windowId` would be correct.
 
 ## Usage
 
@@ -37,11 +47,11 @@ From the repo root (the monorepo shares one `package.json` and `node_modules`):
 
 ```sh
 pnpm install
-pnpm run build:tab-ctx
+pnpm run build:tab
 ```
 
-That compiles `src/*.ts` to `dist/` with `tsc` and copies everything in
-`public/` (manifest, HTML, CSS) next to it. `dist/` is git-ignored. Reload the
+That clears `dist/`, compiles `src/*.ts` into it with `tsc`, and copies everything
+in `public/` (manifest, HTML, CSS, icons) next to it. `dist/` is git-ignored. Reload the
 extension in `chrome://extensions` after each build.
 
 ## Layout
@@ -51,10 +61,13 @@ chromium/tab-context-menu/
 ├── public/              copied as-is into dist/
 │   ├── manifest.json    MV3 manifest; declares the open-tab-ctx command
 │   ├── menu.html        the menu: a role="listbox" of role="option" items
-│   └── menu.css
+│   ├── menu.css
+│   └── icons/
 ├── src/
-│   ├── background.ts    service worker: hotkey → open the menu window
-│   ├── menu.ts          menu page: navigation and action dispatch
+│   ├── service-worker.ts  hotkey → open the menu window
+│   ├── menu.ts            menu page: navigation, hands the action to the handler
+│   ├── actions.ts         TabActionHandler: routes an action name to a method
+│   ├── config.ts          debug flag (keeps the menu open for DevTools)
 │   ├── types.ts
 │   └── utils.ts
 └── tsconfig.json        extends ../../tsconfig.base.json
@@ -63,13 +76,21 @@ chromium/tab-context-menu/
 ## How it works
 
 1. `manifest.json` declares a command, `open-tab-ctx`, with a suggested key.
-2. `background.ts` listens on `chrome.commands.onCommand`. It ignores windows
+2. `service-worker.ts` listens on `chrome.commands.onCommand`. It ignores windows
    without tabs (popups, DevTools), then opens `menu.html` with
    `chrome.windows.create({ type: "popup" })`, centered over the calling window.
 3. The menu is a separate window with its own id, so the target tab's id is
    passed in the query string (`menu.html?tabId=…&windowId=…`).
-4. `menu.ts` reads those params, handles keys and mouse, and calls `run(action)`
-   for the chosen item. Each `<li>` names its action in `data-action`.
+4. `menu.ts` reads those params, handles keys and mouse, and passes the chosen
+   item's `data-action` to `TabActionHandler.actionRouter()` in `actions.ts`,
+   which calls the matching method and returns a `ResultData`.
+
+### Debugging the menu
+
+The menu closes when it loses focus, which also closes it the moment DevTools
+takes focus. Set `debug: true` in `src/config.ts` to keep it open. A pre-commit
+hook in `.githooks/` refuses to commit `debug: true`; enable it once with
+`git config core.hooksPath .githooks`.
 
 ### Design decisions
 
